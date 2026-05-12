@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Water Purification - Unit Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap');
+        
+        body { 
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a, #1e2937, #0f172a);
+        }
+        .title-font { font-family: 'Poppins', sans-serif; }
+        
+        .question-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: #1e2937;
+        }
+        .question-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.3);
+        }
+        .option:hover { background-color: #334155; }
+    </style>
+</head>
+<body class="min-h-screen text-slate-200">
+    <div class="max-w-4xl mx-auto p-4 md:p-8">
+        
+        <!-- Header -->
+        <div class="bg-slate-900/80 backdrop-blur-lg rounded-3xl shadow-2xl p-8 mb-8 border border-cyan-900 text-center">
+            <div class="flex items-center justify-center gap-3 mb-3">
+                <div class="w-14 h-14 bg-gradient-to-br from-cyan-400 to-blue-500 rounded-3xl flex items-center justify-center text-white text-4xl shadow-lg">
+                    💧
+                </div>
+            </div>
+            <h1 class="title-font text-4xl font-bold text-white">Water Purification</h1>
+            <p class="text-xl text-cyan-400 font-medium mt-1">(Unit Test)</p>
+            <p class="text-lg text-slate-400 mt-3 font-medium">Dr Kishor's MCQs on Environmental Health</p>
+        </div>
+
+        <!-- Student Name -->
+        <div class="bg-slate-900/80 backdrop-blur-lg rounded-3xl shadow-lg p-6 mb-8 border border-slate-700">
+            <label class="block text-sm font-semibold text-slate-400 mb-2">Student's Full Name</label>
+            <input id="studentName" type="text" 
+                   class="w-full px-6 py-4 text-lg bg-slate-800 border border-slate-700 rounded-2xl focus:outline-none focus:border-cyan-400 text-white placeholder-slate-500"
+                   placeholder="Enter your full name">
+        </div>
+
+        <!-- Timer -->
+        <div class="flex justify-center mb-8">
+            <div class="bg-slate-900/80 backdrop-blur-lg px-10 py-4 rounded-2xl shadow-lg border border-slate-700 flex items-center gap-3 text-2xl font-semibold text-white">
+                <i class="fas fa-clock text-cyan-400"></i>
+                <span id="timer">30:00</span>
+            </div>
+        </div>
+
+        <!-- Progress -->
+        <div class="bg-slate-900/80 backdrop-blur-lg rounded-2xl p-4 mb-8 shadow-lg border border-slate-700">
+            <div class="flex justify-between text-sm mb-2 text-slate-400">
+                <span>Progress</span>
+                <span id="progressText">0/20</span>
+            </div>
+            <div class="h-2 bg-slate-700 rounded-full overflow-hidden">
+                <div id="progressBar" class="h-full bg-gradient-to-r from-cyan-400 to-blue-500 w-0 transition-all"></div>
+            </div>
+        </div>
+
+        <form id="quizForm">
+            <div id="questionsContainer" class="space-y-8"></div>
+
+            <div class="mt-12 flex justify-center gap-4">
+                <button onclick="submitQuiz(event)" type="button"
+                        class="px-14 py-6 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xl font-semibold rounded-3xl shadow-xl transition-all active:scale-95 flex items-center gap-3">
+                    <i class="fas fa-paper-plane"></i>
+                    Submit Unit Test
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Result Modal -->
+    <div id="resultModal" class="hidden fixed inset-0 bg-black/90 flex items-center justify-center z-50 p-4">
+        <div class="bg-slate-900 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-auto shadow-2xl border border-slate-700">
+            <div class="p-8 text-center">
+                <div id="scoreCircle" class="mx-auto w-32 h-32 rounded-full border-8 flex items-center justify-center text-5xl font-bold border-cyan-400"></div>
+                <h2 id="resultTitle" class="text-3xl font-bold mt-6 text-white"></h2>
+                <p id="resultSubtitle" class="text-slate-400 mt-2"></p>
+
+                <div class="grid grid-cols-2 gap-4 my-8">
+                    <div class="bg-slate-800 rounded-2xl p-6">
+                        <div class="text-4xl font-bold text-cyan-400" id="scoreText">0</div>
+                        <div class="text-slate-400">Score</div>
+                    </div>
+                    <div class="bg-slate-800 rounded-2xl p-6">
+                        <div class="text-4xl font-bold text-blue-400" id="percentageText">0%</div>
+                        <div class="text-slate-400">Percentage</div>
+                    </div>
+                </div>
+
+                <div id="answersReview" class="space-y-4 max-h-96 overflow-auto text-left"></div>
+
+                <div class="flex gap-4 mt-10">
+                    <button onclick="restartQuiz()" class="flex-1 py-4 border border-slate-600 rounded-2xl font-medium hover:bg-slate-800 text-white">
+                        Retake Test
+                    </button>
+                    <button onclick="downloadResult()" class="flex-1 py-4 bg-gradient-to-r from-cyan-500 to-blue-600 text-white rounded-2xl font-medium">
+                        📥 Download Result
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [ /* Full 20 questions - same as before */ 
+            {id:1, question:"Which of the following statements best explains why groundwater is generally safer than surface water for drinking purposes?", options:["A. It contains higher dissolved oxygen content","B. The soil acts as a natural filtering medium","C. It is always free from minerals","D. It does not require pumping systems"], answer:"B"},
+            {id:2, question:"The optimum storage period of river water for natural purification is approximately:", options:["A. 24 hours","B. 3–5 days","C. 10–14 days","D. 30 days"], answer:"C"},
+            {id:3, question:"In slow sand filtration, the “Schmutzdecke” layer is mainly responsible for:", options:["A. Increasing turbidity of water","B. Mechanical support of sand bed","C. Biological purification of water","D. Backwashing of filters"], answer:"C"},
+            {id:4, question:"Which of the following is the correct effective size range of sand grains used in a slow sand filter?", options:["A. 0.02–0.05 mm","B. 0.2–0.3 mm","C. 0.4–0.7 mm","D. 1–2 mm"], answer:"B"},
+            {id:5, question:"The process of cleaning a rapid sand filter by reversing the flow of water through the sand bed is known as:", options:["A. Sedimentation","B. Coagulation","C. Ripening","D. Backwashing"], answer:"D"},
+            {id:6, question:"Which stage of rapid sand filtration involves violent agitation for uniform dissemination of alum?", options:["A. Sedimentation","B. Flocculation","C. Rapid mixing","D. Filtration"], answer:"C"},
+            {id:7, question:"The major disinfecting action of chlorine in water is mainly due to:", options:["A. Hydrochloric acid (HCl)","B. Hypochlorous acid (HOCl)","C. Chloride ions","D. Hydrogen ions"], answer:"B"},
+            {id:8, question:"Break point chlorination refers to the point at which:", options:["A. Water becomes alkaline","B. Chlorine begins to remove hardness","C. Chlorine demand of water is fully satisfied","D. Residual chlorine disappears completely"], answer:"C"},
+            {id:9, question:"According to the principles of chlorination, the minimum residual free chlorine concentration after contact period should be:", options:["A. 0.05 mg/L","B. 0.1 mg/L","C. 0.5 mg/L","D. 5 mg/L"], answer:"C"},
+            {id:10, question:"Which of the following is NOT an advantage of chlorination?", options:["A. Cheap and reliable","B. Controls algae and slime organisms","C. Removes hardness of water","D. Quick in action"], answer:"C"},
+            {id:11, question:"A river water sample showing a BOD of 300 mg/L most likely indicates:", options:["A. Unpolluted water","B. Moderately polluted river water","C. Efficiently treated municipal sewage","D. Untreated sewage contamination"], answer:"D"},
+            {id:12, question:"Presence of faecal streptococci in water is considered a confirmatory indicator of:", options:["A. Chemical pollution","B. Hardness of water","C. Recent faecal contamination","D. Radioactive contamination"], answer:"C"},
+            {id:13, question:"Which of the following diseases is classically associated with chronic arsenic exposure in drinking water?", options:["A. Minamata disease","B. Itai-itai disease","C. Fluorosis","D. Arsenicosis"], answer:"D"},
+            {id:14, question:"In household water purification, boiling water for effective disinfection should ideally be continued for:", options:["A. 1–2 minutes","B. 3–5 minutes","C. 10–20 minutes","D. 30–40 minutes"], answer:"C"},
+            {id:15, question:"Which household filtration device has a surface coated with silver catalyst?", options:["A. Berkefeld filter","B. Chamberland filter","C. Katadyn filter","D. Reverse osmosis filter"], answer:"C"},
+            {id:16, question:"For disinfection of wells, the approximate quantity of bleaching powder required for 1,000 liters of water is:", options:["A. 0.25 g","B. 2.5 g","C. 25 g","D. 250 g"], answer:"B"},
+            {id:17, question:"According to WHO recommendations for drinking water quality, no sample of drinking water should contain:", options:["A. Iron in 100 ml","B. E. coli in 100 ml","C. Chlorides in 100 ml","D. Calcium in 100 ml"], answer:"B"},
+            {id:18, question:"The acceptable concentration of fluoride in drinking water as per the given standards is:", options:["A. 0.01 mg/L","B. 0.1 mg/L","C. 1.5 mg/L","D. 15 mg/L"], answer:"C"},
+            {id:19, question:"Water is classified as “hard water” when the hardness level is:", options:["A. Less than 1 mEq/L","B. 1–3 mEq/L","C. 3–6 mEq/L","D. More than 10 mEq/L"], answer:"C"},
+            {id:20, question:"According to WHO microbiological criteria, throughout the year, not more than what percentage of samples should contain coliforms in 100 ml of water?", options:["A. 1%","B. 5%","C. 10%","D. 15%"], answer:"B"}
+        ];
+
+        let selectedAnswers = {};
+        let timerInterval;
+
+        function renderQuestions() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = questions.map(q => `
+                <div class="question-card rounded-3xl shadow-xl p-8 border border-slate-700">
+                    <div class="flex gap-4">
+                        <div class="w-9 h-9 bg-cyan-900 text-cyan-300 rounded-2xl flex items-center justify-center font-bold text-lg flex-shrink-0">${q.id}</div>
+                        <div class="flex-1">
+                            <p class="text-lg leading-relaxed text-slate-200 mb-6">${q.question}</p>
+                            <div class="space-y-3">
+                                ${q.options.map((opt, i) => `
+                                    <label onclick="selectOption(${q.id}, '${String.fromCharCode(65+i)}')" class="option flex items-center gap-4 p-5 rounded-2xl border-2 border-slate-700 cursor-pointer hover:border-cyan-500">
+                                        <input type="radio" name="q${q.id}" class="w-5 h-5 accent-cyan-400">
+                                        <span>${opt}</span>
+                                    </label>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectOption(qId, letter) {
+            selectedAnswers[qId] = letter;
+            const answered = Object.keys(selectedAnswers).length;
+            document.getElementById('progressBar').style.width = `${(answered / 20) * 100}%`;
+            document.getElementById('progressText').textContent = `${answered}/20`;
+        }
+
+        function startTimer() {
+            let timeLeft = 30 * 60;
+            timerInterval = setInterval(() => {
+                const min = Math.floor(timeLeft / 60);
+                const sec = timeLeft % 60;
+                document.getElementById('timer').textContent = `${min}:${sec < 10 ? '0' : ''}${sec}`;
+                if (timeLeft <= 300) document.getElementById('timer').classList.add('text-red-400');
+                if (timeLeft <= 0) submitQuiz();
+                timeLeft--;
+            }, 1000);
+        }
+
+        function submitQuiz(e) {
+            if (e) e.preventDefault();
+            clearInterval(timerInterval);
+            const name = document.getElementById('studentName').value.trim();
+            if (!name) return alert("Please enter your full name!");
+
+            const {score, review} = calculateScore();
+            const percentage = Math.round((score / 20) * 100);
+
+            document.getElementById('resultModal').classList.remove('hidden');
+            document.getElementById('scoreText').textContent = `${score}/20`;
+            document.getElementById('percentageText').textContent = `${percentage}%`;
+            document.getElementById('resultSubtitle').innerHTML = `<strong>${name}</strong> • ${new Date().toLocaleDateString()}`;
+
+            const circle = document.getElementById('scoreCircle');
+            circle.innerHTML = `${score}<span class="text-2xl">/20</span>`;
+            circle.style.borderColor = percentage >= 70 ? '#4ade80' : '#f87171';
+            document.getElementById('resultTitle').textContent = percentage >= 80 ? "Excellent!" : percentage >= 60 ? "Good Work!" : "Need Improvement";
+
+            document.getElementById('answersReview').innerHTML = review.join('');
+        }
+
+        function calculateScore() {
+            let score = 0;
+            const review = [];
+            questions.forEach(q => {
+                const userAns = selectedAnswers[q.id];
+                const correct = userAns === q.answer;
+                if (correct) score++;
+                review.push(`
+                    <div class="p-6 rounded-2xl border ${correct ? 'bg-emerald-900/30 border-emerald-700' : 'bg-red-900/30 border-red-700'}">
+                        <p class="font-medium">Q${q.id}. ${q.question}</p>
+                        <div class="mt-3 text-sm">
+                            <span class="text-slate-400">Your Answer:</span> 
+                            <span class="${correct ? 'text-emerald-400' : 'text-red-400'} font-semibold">${userAns || 'Not answered'}</span><br>
+                            ${!correct ? `<span class="text-slate-400">Correct Answer:</span> <span class="text-emerald-400 font-semibold">${q.answer}</span>` : ''}
+                        </div>
+                    </div>
+                `);
+            });
+            return {score, review};
+        }
+
+        function restartQuiz() {
+            selectedAnswers = {};
+            document.getElementById('resultModal').classList.add('hidden');
+            document.getElementById('quizForm').reset();
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('progressText').textContent = '0/20';
+            startTimer();
+        }
+
+        function downloadResult() {
+            const name = document.getElementById('studentName').value || "Student";
+            const {score} = calculateScore();
+            const percentage = Math.round((score / 20) * 100);
+            
+            const content = `Water Purification (Unit Test)\nDr Kishor's MCQs on Environmental Health\n\nStudent Name: ${name}\nScore: ${score}/20 (${percentage}%)\nDate: ${new Date().toLocaleDateString()}\n\nThank you!`;
+            
+            const blob = new Blob([content], { type: 'text/plain' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `${name.replace(/ /g, '_')}_Water_Purification_Result.txt`;
+            link.click();
+        }
+
+        window.onload = () => {
+            renderQuestions();
+            startTimer();
+        };
+    </script>
+</body>
+</html>
